@@ -52,7 +52,7 @@ async function Today() {
                 <ol className="flex flex-col gap-2">
                   {r.routine_steps.map((s, i) => (
                     <li key={s.id} className="flex gap-3 text-sm">
-                      <span className="font-semibold text-rose-700">{i + 1}.</span>
+                      <span className="w-5 shrink-0 text-right font-semibold text-rose-700">{i + 1}.</span>
                       <span className="text-stone-800">
                         {s.product.name}
                         {s.notes && <span className="text-stone-500"> — {s.notes}</span>}
