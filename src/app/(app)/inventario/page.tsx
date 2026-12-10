@@ -4,6 +4,7 @@ import { deleteProduct } from "./actions";
 import { ProductForm } from "./product-form";
 import { Button, Card } from "@/components/ui";
 import { ListSkeleton } from "@/components/loading";
+import { ProductImage } from "@/components/product-image";
 import { CARE_TYPES, PERIODS } from "@/lib/constants";
 import { requireUser } from "@/lib/dal";
 import { createClient } from "@/lib/supabase/server";
@@ -30,19 +31,7 @@ async function ProductList() {
       {data.map((p) => (
         <li key={p.id}>
           <Card className="flex h-full gap-4">
-            {p.image_url ? (
-              // eslint-disable-next-line @next/next/no-img-element -- imagens de qualquer site https
-              <img
-                src={p.image_url}
-                alt=""
-                className="h-16 w-16 shrink-0 rounded-lg object-cover"
-                referrerPolicy="no-referrer"
-              />
-            ) : (
-              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-rose-50 text-2xl">
-                🧴
-              </div>
-            )}
+            <ProductImage src={p.image_url} category={p.category} />
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <p className="font-medium text-stone-900">{p.name}</p>
               <p className="text-xs text-stone-500">

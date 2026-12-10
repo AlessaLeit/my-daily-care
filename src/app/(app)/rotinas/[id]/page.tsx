@@ -5,6 +5,7 @@ import { deleteRoutine, moveStep, removeStep } from "../actions";
 import { StepForm } from "./step-form";
 import { Button, Card } from "@/components/ui";
 import { ListSkeleton } from "@/components/loading";
+import { ProductImage } from "@/components/product-image";
 import { CARE_TYPES, PERIODS, WEEKDAYS } from "@/lib/constants";
 import { requireUser } from "@/lib/dal";
 import { createClient } from "@/lib/supabase/server";
@@ -49,6 +50,12 @@ async function RoutineDetail({ params }: PageProps<"/rotinas/[id]">) {
         {routine.notes && (
           <p className="mt-3 whitespace-pre-line rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{routine.notes}</p>
         )}
+        <Link
+          href={`/rotinas/${routine.id}/aplicar`}
+          className="mt-3 inline-block text-sm font-medium text-rose-700 hover:underline"
+        >
+          Ver passo a passo com fotos →
+        </Link>
       </div>
 
       <Card>
@@ -76,6 +83,7 @@ async function RoutineDetail({ params }: PageProps<"/rotinas/[id]">) {
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-rose-100 font-semibold text-rose-700">
                     {i + 1}
                   </span>
+                  <ProductImage src={s.product.image_url} category={s.product.category} size="sm" />
                   <div className="min-w-0 flex-1">
                     <p className="font-medium text-stone-900">{s.product.name}</p>
                     {s.notes && <p className="text-sm text-stone-600">{s.notes}</p>}
