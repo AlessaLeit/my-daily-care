@@ -1,4 +1,4 @@
-import type { CareType } from "@/lib/constants";
+import type { CareType } from "@/shared/constants";
 
 const PLACEHOLDER: Record<CareType, string> = {
   pele: "🧴",

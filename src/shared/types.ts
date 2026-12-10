@@ -1,4 +1,4 @@
-import type { CareType, Period } from "@/lib/constants";
+import type { CareType, Period } from "@/shared/constants";
 
 // Espelham as tabelas de supabase/migrations/0001_init.sql.
 // Quando o projeto crescer, gere estes tipos com `supabase gen types typescript`.

@@ -94,7 +94,7 @@ Abra http://localhost:3000.
 - **Row Level Security** em todas as tabelas: cada usuário só lê e altera os próprios dados,
   mesmo que o site tenha algum erro. Visitantes sem login não têm acesso a nada.
 - O banco também confere que uma etapa de rotina só usa **rotina e produto do mesmo dono**.
-- Cada página e cada ação no servidor **confere o login de novo** (`src/lib/dal.ts`),
+- Cada página e cada ação no servidor **confere o login de novo** (`src/server/auth.ts`),
   além do redirecionamento rápido do `src/proxy.ts`.
 - Todos os formulários são **validados no servidor** com Zod, e o banco limita tamanhos e valores.
 - Senhas ficam com o Supabase (criptografadas). Mensagens de erro do login não revelam se um e-mail tem conta.
@@ -106,24 +106,58 @@ Abra http://localhost:3000.
   contado no banco (o usuário não consegue ler nem zerar o próprio contador).
 - Fotos da busca só são aceitas se vierem de `images.openbeautyfacts.org` por https.
 
-## Estrutura
+## Arquitetura
+
+Um projeto só (site + servidor na Vercel), com a separação entre frontend e backend
+feita por pastas e garantida pelo build:
 
 ```
-supabase/migrations/      SQL do banco (tabelas, RLS, funções)
-src/proxy.ts              renova a sessão e protege as rotas
-src/lib/
-  supabase/               clientes do Supabase (servidor e proxy)
-  dal.ts                  quem é o usuário logado (use sempre requireUser)
-  validation.ts           regras dos formulários (Zod)
-  product-lookup/         busca automática (Open Beauty Facts e Gemini)
-  constants.ts            dias da semana, categorias, fuso horário
-src/app/
-  (auth)/                 login, cadastro e ações de autenticação
-  auth/confirm/           recebe o link de confirmação do e-mail
-  (app)/hoje/             rotinas do dia
-  (app)/inventario/       produtos
-  (app)/rotinas/          rotinas e ordem dos produtos
+ Navegador ──► src/app (telas, Server Actions, /api) ──► src/server (regras e dados) ──► Supabase
+                     │                                          └──► Gemini / Open Beauty Facts
+                     └── usa src/shared (tipos, constantes, validação) ◄── também usado por src/server
 ```
+
+| Pasta | Roda onde | Papel |
+|---|---|---|
+| `src/app/` | servidor e navegador | Telas (`page.tsx`), formulários (`"use client"`), Server Actions (`actions.ts`) e rotas de API (`api/`). As ações só conferem o login, validam e chamam `src/server`. |
+| `src/server/` | **só servidor** | Login (`auth.ts`), acesso ao banco (`products.ts`, `routines.ts`), busca automática (`lookup/`), conexões com o Supabase. Os arquivos de login, dados e busca importam `server-only`: se o navegador tentar importá-los, **o build falha**. |
+| `src/shared/` | os dois | Tipos, constantes e validações (Zod). Nada de segredo aqui. |
+| `src/components/` | os dois | Peças visuais (botões, campos, foto do produto). |
+| `supabase/migrations/` | banco | Tabelas, regras de acesso (RLS) e funções. |
+
+```
+src/
+  proxy.ts                  renova a sessão e protege as rotas
+  app/
+    (auth)/                 login, cadastro e ações de autenticação
+    auth/confirm/           recebe o link de confirmação do e-mail
+    (app)/hoje/             rotinas do dia
+    (app)/inventario/       produtos e busca automática
+    (app)/rotinas/          rotinas, ordem dos produtos e passo a passo
+    (app)/error.tsx         tela de erro da área logada
+    api/produtos/buscar/    POST: busca automática para outros clientes (app de celular)
+  server/
+    auth.ts                 quem é o usuário (requireSession / getApiSession)
+    products.ts             consultas e gravações de produtos
+    routines.ts             consultas e gravações de rotinas e etapas
+    lookup/                 Open Beauty Facts, Gemini e limite diário
+    supabase/               clientes do Supabase (cookie, token e proxy)
+    env.ts                  variáveis de ambiente
+  shared/
+    constants.ts            dias da semana, categorias, fuso horário
+    types.ts, lookup.ts     tipos dos dados
+    validation.ts           regras dos formulários e da API (Zod)
+```
+
+### API
+
+`POST /api/produtos/buscar` — mesma busca do inventário, para outros clientes.
+
+- Autenticação: `Authorization: Bearer <access_token do Supabase>` ou o cookie do site
+  (com cookie, só aceita chamadas do próprio site).
+- Corpo: `{ "name": "Effaclar Gel", "brand": "La Roche-Posay" }` (JSON).
+- Respostas: `200` resultado · `400` pedido inválido · `401`/`403` sem login ou origem não permitida ·
+  `415` corpo não-JSON · `429` limite diário · `503` falha temporária.
 
 ## Próximos passos
 

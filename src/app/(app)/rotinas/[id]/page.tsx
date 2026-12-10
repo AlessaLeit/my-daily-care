@@ -6,36 +6,22 @@ import { StepForm } from "./step-form";
 import { Button, Card } from "@/components/ui";
 import { ListSkeleton } from "@/components/loading";
 import { ProductImage } from "@/components/product-image";
-import { CARE_TYPES, PERIODS, WEEKDAYS } from "@/lib/constants";
-import { requireUser } from "@/lib/dal";
-import { createClient } from "@/lib/supabase/server";
-import { idSchema } from "@/lib/validation";
-import type { Product, Routine, RoutineStep } from "@/lib/types";
-
-type StepWithProduct = RoutineStep & { product: Product };
+import { requireSession } from "@/server/auth";
+import { listProductOptions } from "@/server/products";
+import { getRoutine } from "@/server/routines";
+import { CARE_TYPES, PERIODS, WEEKDAYS } from "@/shared/constants";
+import { idSchema } from "@/shared/validation";
 
 async function RoutineDetail({ params }: PageProps<"/rotinas/[id]">) {
-  await requireUser();
+  const { db } = await requireSession();
   const { id } = await params;
   if (!idSchema.safeParse(id).success) notFound();
 
-  const supabase = await createClient();
-  const [routineRes, stepsRes, productsRes] = await Promise.all([
-    supabase.from("routines").select("*").eq("id", id).maybeSingle<Routine>(),
-    supabase
-      .from("routine_steps")
-      .select("*, product:products(*)")
-      .eq("routine_id", id)
-      .order("position")
-      .returns<StepWithProduct[]>(),
-    supabase.from("products").select("id, name, brand").order("name"),
-  ]);
+  const [routine, products] = await Promise.all([getRoutine(db, id), listProductOptions(db)]);
 
   // RLS devolve "nada" para rotinas de outras pessoas: tratamos como inexistente.
-  const routine = routineRes.data;
   if (!routine) notFound();
-  const steps = stepsRes.data ?? [];
-  const products = productsRes.data ?? [];
+  const steps = routine.steps;
 
   return (
     <div className="flex flex-col gap-6">

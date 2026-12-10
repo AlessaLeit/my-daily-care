@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { env } from "@/lib/env";
+import { env } from "@/server/env";
 
 /** Páginas que exigem login. */
 const PROTECTED_PREFIXES = ["/hoje", "/inventario", "/rotinas"];

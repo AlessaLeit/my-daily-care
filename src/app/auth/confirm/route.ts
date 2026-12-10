@@ -1,6 +1,6 @@
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { publicClient } from "@/server/auth";
 
 const OTP_TYPES: EmailOtpType[] = ["signup", "email", "recovery", "invite", "email_change"];
 
@@ -29,7 +29,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(fail);
   }
 
-  const supabase = await createClient();
+  const supabase = await publicClient();
   const { error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
   if (error) return NextResponse.redirect(fail);
 

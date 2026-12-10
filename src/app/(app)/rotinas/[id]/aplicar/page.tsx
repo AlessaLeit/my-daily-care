@@ -4,32 +4,23 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ListSkeleton } from "@/components/loading";
 import { ProductImage } from "@/components/product-image";
-import { CARE_TYPES, PERIODS, WEEKDAYS } from "@/lib/constants";
-import { requireUser } from "@/lib/dal";
-import { createClient } from "@/lib/supabase/server";
-import { idSchema } from "@/lib/validation";
-import type { Product, Routine, RoutineStep } from "@/lib/types";
+import { requireSession } from "@/server/auth";
+import { getRoutine } from "@/server/routines";
+import { CARE_TYPES, PERIODS, WEEKDAYS } from "@/shared/constants";
+import { idSchema } from "@/shared/validation";
 
 export const metadata: Metadata = { title: "Passo a passo" };
 
-type RoutineFull = Routine & { routine_steps: (RoutineStep & { product: Product })[] };
-
 async function StepByStep({ params }: PageProps<"/rotinas/[id]/aplicar">) {
-  await requireUser();
+  const { db } = await requireSession();
   const { id } = await params;
   if (!idSchema.safeParse(id).success) notFound();
 
-  const supabase = await createClient();
-  const { data: routine } = await supabase
-    .from("routines")
-    .select("*, routine_steps(*, product:products(*))")
-    .eq("id", id)
-    .order("position", { referencedTable: "routine_steps" })
-    .maybeSingle<RoutineFull>();
+  const routine = await getRoutine(db, id);
 
   // O RLS não devolve rotinas de outras pessoas: tratamos como inexistente.
   if (!routine) notFound();
-  const steps = routine.routine_steps;
+  const steps = routine.steps;
 
   return (
     <div className="flex flex-col gap-6">

@@ -4,26 +4,16 @@ import { Suspense } from "react";
 import { RoutineForm } from "./routine-form";
 import { Card } from "@/components/ui";
 import { ListSkeleton } from "@/components/loading";
-import { CARE_TYPES, PERIODS, WEEKDAYS, todayWeekday } from "@/lib/constants";
-import { requireUser } from "@/lib/dal";
-import { createClient } from "@/lib/supabase/server";
-import type { Routine } from "@/lib/types";
+import { requireSession } from "@/server/auth";
+import { listRoutines } from "@/server/routines";
+import { CARE_TYPES, PERIODS, WEEKDAYS, todayWeekday } from "@/shared/constants";
 
 export const metadata: Metadata = { title: "Rotinas" };
 
-type RoutineWithCount = Routine & { routine_steps: { count: number }[] };
-
 async function RoutineList() {
-  await requireUser();
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("routines")
-    .select("*, routine_steps(count)")
-    .order("weekday")
-    .order("period")
-    .returns<RoutineWithCount[]>();
+  const { db } = await requireSession();
+  const data = await listRoutines(db);
 
-  if (error) return <p className="text-red-700">Não foi possível carregar as rotinas.</p>;
   if (!data.length) return <p className="text-stone-500">Nenhuma rotina ainda. Crie a primeira acima.</p>;
 
   return (
@@ -41,7 +31,7 @@ async function RoutineList() {
                     <Card className="transition-colors hover:border-rose-300">
                       <p className="font-medium text-stone-900">{r.name}</p>
                       <p className="text-xs text-stone-500">
-                        {CARE_TYPES[r.care_type]} · {PERIODS[r.period]} · {r.routine_steps[0]?.count ?? 0}{" "}
+                        {CARE_TYPES[r.care_type]} · {PERIODS[r.period]} · {r.step_count}{" "}
                         produto(s)
                       </p>
                     </Card>
@@ -57,7 +47,7 @@ async function RoutineList() {
 }
 
 async function NewRoutine() {
-  await requireUser();
+  await requireSession();
   return <RoutineForm defaultWeekday={todayWeekday()} />;
 }
 

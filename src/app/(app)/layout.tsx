@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { logout } from "../(auth)/actions";
-import { getCurrentUser } from "@/lib/dal";
+import { getCurrentUser } from "@/server/auth";
 
 const NAV = [
   { href: "/hoje", label: "Hoje" },

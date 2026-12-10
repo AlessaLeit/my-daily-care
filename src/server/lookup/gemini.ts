@@ -1,7 +1,7 @@
 import "server-only";
 import { z } from "zod";
-import { CARE_TYPES, PERIODS } from "@/lib/constants";
-import type { ProductInfo, Source } from "./types";
+import { CARE_TYPES, PERIODS } from "@/shared/constants";
+import type { ProductInfo, Source } from "@/shared/lookup";
 
 // Gemini API (Google AI Studio). A chave fica só no servidor.
 // Duas chamadas: 1) pesquisa no Google e responde em texto (com fontes);

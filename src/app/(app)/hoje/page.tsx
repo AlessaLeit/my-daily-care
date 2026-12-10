@@ -3,31 +3,18 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ProductImage } from "@/components/product-image";
 import { ListSkeleton } from "@/components/loading";
-import { CARE_TYPES, PERIODS, WEEKDAYS, todayWeekday } from "@/lib/constants";
-import { requireUser } from "@/lib/dal";
-import { createClient } from "@/lib/supabase/server";
-import type { Product, Routine, RoutineStep } from "@/lib/types";
+import { requireSession } from "@/server/auth";
+import { listRoutinesForWeekday } from "@/server/routines";
+import { CARE_TYPES, PERIODS, WEEKDAYS, todayWeekday } from "@/shared/constants";
 
 export const metadata: Metadata = { title: "Hoje" };
-
-type RoutineFull = Routine & {
-  routine_steps: (RoutineStep & { product: Pick<Product, "name" | "image_url" | "category"> })[];
-};
 
 const PERIOD_ORDER = { manha: 0, qualquer: 1, noite: 2 } as const;
 
 async function Today() {
-  await requireUser();
+  const { db } = await requireSession();
   const weekday = todayWeekday();
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("routines")
-    .select("*, routine_steps(*, product:products(name, image_url, category))")
-    .eq("weekday", weekday)
-    .order("position", { referencedTable: "routine_steps" })
-    .returns<RoutineFull[]>();
-
-  if (error) return <p className="text-red-700">Não foi possível carregar as rotinas de hoje.</p>;
+  const data = await listRoutinesForWeekday(db, weekday);
 
   const routines = [...data].sort((a, b) => PERIOD_ORDER[a.period] - PERIOD_ORDER[b.period]);
 
@@ -50,9 +37,9 @@ async function Today() {
                 </span>
               </div>
               {r.notes && <p className="mb-3 whitespace-pre-line text-sm text-amber-900">{r.notes}</p>}
-              {r.routine_steps.length ? (
+              {r.steps.length ? (
                 <ol className="flex flex-col gap-2">
-                  {r.routine_steps.map((s, i) => (
+                  {r.steps.map((s, i) => (
                     <li key={s.id} className="flex items-center gap-3 text-sm">
                       <span className="w-5 shrink-0 text-right font-semibold text-rose-700">{i + 1}.</span>
                       <ProductImage src={s.product.image_url} category={s.product.category} size="sm" />

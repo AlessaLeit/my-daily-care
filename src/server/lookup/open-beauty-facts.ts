@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import type { ImageOption } from "./types";
+import type { ImageOption } from "@/shared/lookup";
 
 // Catálogo aberto e gratuito de cosméticos: https://world.openbeautyfacts.org
 // Busca por texto (endpoint clássico do Open Food Facts / Open Beauty Facts).

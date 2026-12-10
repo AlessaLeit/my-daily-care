@@ -4,9 +4,9 @@ import { useActionState, useRef, useState, useTransition } from "react";
 import { createProduct, lookupProduct } from "./actions";
 import { ProductImage } from "@/components/product-image";
 import { Alert, Button, Field, Input, Select, Textarea } from "@/components/ui";
-import { CARE_TYPES, PERIODS } from "@/lib/constants";
-import type { LookupResult, ProductInfo } from "@/lib/product-lookup/types";
-import type { FormState } from "@/lib/types";
+import { CARE_TYPES, PERIODS } from "@/shared/constants";
+import type { LookupResult, ProductInfo } from "@/shared/lookup";
+import type { FormState } from "@/shared/types";
 
 type Values = Record<string, string>;
 

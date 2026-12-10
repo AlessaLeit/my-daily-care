@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { createRoutine } from "./actions";
 import { Alert, Button, Field, Input, Select, Textarea } from "@/components/ui";
-import { CARE_TYPES, PERIODS, WEEKDAYS } from "@/lib/constants";
+import { CARE_TYPES, PERIODS, WEEKDAYS } from "@/shared/constants";
 
 export function RoutineForm({ defaultWeekday }: { defaultWeekday: number }) {
   const [state, action, pending] = useActionState(createRoutine, null);

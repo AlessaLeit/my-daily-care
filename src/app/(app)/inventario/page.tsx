@@ -5,10 +5,9 @@ import { ProductForm } from "./product-form";
 import { Button, Card } from "@/components/ui";
 import { ListSkeleton } from "@/components/loading";
 import { ProductImage } from "@/components/product-image";
-import { CARE_TYPES, PERIODS } from "@/lib/constants";
-import { requireUser } from "@/lib/dal";
-import { createClient } from "@/lib/supabase/server";
-import type { Product } from "@/lib/types";
+import { requireSession } from "@/server/auth";
+import { listProducts } from "@/server/products";
+import { CARE_TYPES, PERIODS } from "@/shared/constants";
 
 export const metadata: Metadata = { title: "Inventário" };
 
@@ -16,15 +15,9 @@ export const metadata: Metadata = { title: "Inventário" };
 export const maxDuration = 60;
 
 async function ProductList() {
-  await requireUser();
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("products")
-    .select("*")
-    .order("name")
-    .returns<Product[]>();
+  const { db } = await requireSession();
+  const data = await listProducts(db);
 
-  if (error) return <p className="text-red-700">Não foi possível carregar os produtos.</p>;
   if (!data.length) {
     return <p className="text-stone-500">Nenhum produto ainda. Cadastre o primeiro acima.</p>;
   }

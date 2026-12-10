@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CARE_TYPES, PERIODS } from "@/lib/constants";
+import { CARE_TYPES, PERIODS } from "@/shared/constants";
 
 const careType = z.enum(Object.keys(CARE_TYPES) as [keyof typeof CARE_TYPES]);
 const period = z.enum(Object.keys(PERIODS) as [keyof typeof PERIODS]);
@@ -82,3 +82,24 @@ export const stepSchema = z.object({
   product_id: z.uuid("Escolha um produto do inventário."),
   notes: optionalText(1000),
 });
+
+/** Busca automática de produto (Server Action e API). */
+export const lookupSchema = z.object({
+  name: z.string().trim().min(2, "Digite pelo menos 2 letras do nome.").max(120),
+  brand: z
+    .string()
+    .trim()
+    .max(80)
+    .transform((v) => (v === "" ? null : v))
+    .nullable()
+    .optional(),
+});
+
+export const moveSchema = z.object({
+  id: z.uuid(),
+  direction: z.coerce.number().pipe(z.union([z.literal(-1), z.literal(1)])),
+});
+
+export type ProductInput = z.output<typeof productSchema>;
+export type RoutineInput = z.output<typeof routineSchema>;
+export type StepInput = z.output<typeof stepSchema>;

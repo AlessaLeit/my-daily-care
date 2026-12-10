@@ -2,10 +2,10 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { createClient } from "@/lib/supabase/server";
-import { env } from "@/lib/env";
-import { formToObject, keepValues, loginSchema, signupSchema } from "@/lib/validation";
-import type { FormState } from "@/lib/types";
+import { publicClient } from "@/server/auth";
+import { env } from "@/server/env";
+import type { FormState } from "@/shared/types";
+import { formToObject, keepValues, loginSchema, signupSchema } from "@/shared/validation";
 
 export async function login(_prev: FormState, formData: FormData): Promise<FormState> {
   const parsed = loginSchema.safeParse(formToObject(formData));
@@ -13,7 +13,7 @@ export async function login(_prev: FormState, formData: FormData): Promise<FormS
     return { fieldErrors: z.flattenError(parsed.error).fieldErrors, values: keepValues(formData) };
   }
 
-  const supabase = await createClient();
+  const supabase = await publicClient();
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
 
   if (error) {
@@ -33,7 +33,7 @@ export async function signup(_prev: FormState, formData: FormData): Promise<Form
     return { fieldErrors: z.flattenError(parsed.error).fieldErrors, values: keepValues(formData) };
   }
 
-  const supabase = await createClient();
+  const supabase = await publicClient();
   const { error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
@@ -58,7 +58,7 @@ export async function signup(_prev: FormState, formData: FormData): Promise<Form
 }
 
 export async function logout() {
-  const supabase = await createClient();
+  const supabase = await publicClient();
   await supabase.auth.signOut();
   redirect("/login");
 }

@@ -1,4 +1,4 @@
-import type { CareType, Period } from "@/lib/constants";
+import type { CareType, Period } from "@/shared/constants";
 
 export type ImageOption = {
   url: string;
@@ -18,7 +18,15 @@ export type ProductInfo = {
 export type Source = { title: string; url: string };
 
 export type LookupResult =
-  | { ok: false; error: string }
+  | {
+      ok: false;
+      /**
+       * invalid_input: pedido inválido; unauthorized: sem login ou origem não permitida;
+       * quota_exceeded: limite do dia; unavailable: falha interna.
+       */
+      code: "invalid_input" | "unauthorized" | "quota_exceeded" | "unavailable";
+      error: string;
+    }
   | {
       ok: true;
       info: ProductInfo | null;
