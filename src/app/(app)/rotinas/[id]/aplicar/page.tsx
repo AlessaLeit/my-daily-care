@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ListSkeleton } from "@/components/loading";
 import { ProductImage } from "@/components/product-image";
+import { textLinkClass } from "@/components/ui";
 import { requireSession } from "@/server/auth";
 import { getRoutine } from "@/server/routines";
 import { CARE_TYPES, PERIODS, WEEKDAYS } from "@/shared/constants";
@@ -25,10 +26,10 @@ async function StepByStep({ params }: PageProps<"/rotinas/[id]/aplicar">) {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <Link href="/hoje" className="text-sm text-rose-700 hover:underline">
+        <Link href="/hoje" className={textLinkClass}>
           ← Hoje
         </Link>
-        <h1 className="mt-2 text-2xl font-semibold text-stone-900">{routine.name}</h1>
+        <h1 className="mt-1 text-2xl font-semibold text-stone-900">{routine.name}</h1>
         <p className="text-sm text-stone-500">
           {WEEKDAYS[routine.weekday]} · {PERIODS[routine.period]} · {CARE_TYPES[routine.care_type]} ·{" "}
           {steps.length} {steps.length === 1 ? "passo" : "passos"}
@@ -74,7 +75,7 @@ async function StepByStep({ params }: PageProps<"/rotinas/[id]/aplicar">) {
 
       <Link
         href={`/rotinas/${routine.id}`}
-        className="self-start rounded-lg px-4 py-2 text-sm font-medium text-stone-700 hover:bg-stone-100"
+        className="inline-flex min-h-11 items-center self-start rounded-lg px-4 text-sm font-medium text-stone-700 hover:bg-stone-100"
       >
         Editar rotina
       </Link>

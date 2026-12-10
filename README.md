@@ -25,6 +25,10 @@ e coloca os produtos **na ordem de aplicação**, com observações.
 - **Rotinas**: criar rotina por dia da semana e período, com observações
 - **Rotina**: adicionar produtos do inventário, subir/descer na ordem, remover
 - **Hoje**: mostra as rotinas do dia; tocar numa rotina abre o passo a passo com fotos
+- **Feito para celular**: menu de abas embaixo, toques de pelo menos 44 px, nada
+  passa da tela a partir de 320 px, confirmação antes de excluir, respeita o entalhe
+  do iPhone e pode ser instalado na tela inicial ("Adicionar à tela inicial"), abrindo
+  direto em **Hoje**
 
 ## Como rodar no seu computador
 
@@ -122,7 +126,7 @@ feita por pastas e garantida pelo build:
 | `src/app/` | servidor e navegador | Telas (`page.tsx`), formulários (`"use client"`), Server Actions (`actions.ts`) e rotas de API (`api/`). As ações só conferem o login, validam e chamam `src/server`. |
 | `src/server/` | **só servidor** | Login (`auth.ts`), acesso ao banco (`products.ts`, `routines.ts`), busca automática (`lookup/`), conexões com o Supabase. Os arquivos de login, dados e busca importam `server-only`: se o navegador tentar importá-los, **o build falha**. |
 | `src/shared/` | os dois | Tipos, constantes e validações (Zod). Nada de segredo aqui. |
-| `src/components/` | os dois | Peças visuais (botões, campos, foto do produto). |
+| `src/components/` | os dois | Peças visuais (botões, campos, foto do produto, menus, botão com confirmação). |
 | `supabase/migrations/` | banco | Tabelas, regras de acesso (RLS) e funções. |
 
 ```
@@ -135,6 +139,7 @@ src/
     (app)/inventario/       produtos e busca automática
     (app)/rotinas/          rotinas, ordem dos produtos e passo a passo
     (app)/error.tsx         tela de erro da área logada
+    manifest.ts             dados para instalar na tela inicial (ícones em public/icons)
     api/produtos/buscar/    POST: busca automática para outros clientes (app de celular)
   server/
     auth.ts                 quem é o usuário (requireSession / getApiSession)

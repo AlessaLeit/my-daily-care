@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { deleteProduct } from "./actions";
 import { ProductForm } from "./product-form";
-import { Button, Card } from "@/components/ui";
+import { ConfirmButton } from "@/components/confirm-button";
+import { Card } from "@/components/ui";
 import { ListSkeleton } from "@/components/loading";
 import { ProductImage } from "@/components/product-image";
 import { requireSession } from "@/server/auth";
@@ -26,20 +27,27 @@ async function ProductList() {
     <ul className="grid gap-3 sm:grid-cols-2">
       {data.map((p) => (
         <li key={p.id}>
-          <Card className="flex h-full gap-4">
-            <ProductImage src={p.image_url} category={p.category} />
-            <div className="flex min-w-0 flex-1 flex-col gap-1">
-              <p className="font-medium text-stone-900">{p.name}</p>
-              <p className="text-xs text-stone-500">
-                {[p.brand, CARE_TYPES[p.category], PERIODS[p.best_time]].filter(Boolean).join(" · ")}
-              </p>
-              {p.purpose && <p className="line-clamp-2 text-sm text-stone-600">{p.purpose}</p>}
+          <Card className="flex h-full flex-col gap-2">
+            <div className="flex gap-4">
+              <ProductImage src={p.image_url} category={p.category} />
+              <div className="flex min-w-0 flex-1 flex-col gap-1">
+                <p className="font-medium text-stone-900">{p.name}</p>
+                <p className="text-xs text-stone-500">
+                  {[p.brand, CARE_TYPES[p.category], PERIODS[p.best_time]].filter(Boolean).join(" · ")}
+                </p>
+                {p.purpose && <p className="line-clamp-2 text-sm text-stone-600">{p.purpose}</p>}
+              </div>
             </div>
-            <form action={deleteProduct}>
+            <form action={deleteProduct} className="mt-auto flex justify-end">
               <input type="hidden" name="id" value={p.id} />
-              <Button type="submit" variant="danger" className="px-2 py-1" aria-label={`Excluir ${p.name}`}>
+              <ConfirmButton
+                variant="danger"
+                className="px-3"
+                aria-label={`Excluir ${p.name}`}
+                message={`Excluir "${p.name}" do inventário? Ele também sai das rotinas em que estiver.`}
+              >
                 Excluir
-              </Button>
+              </ConfirmButton>
             </form>
           </Card>
         </li>

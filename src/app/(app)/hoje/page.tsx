@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ProductImage } from "@/components/product-image";
+import { textLinkClass } from "@/components/ui";
 import { ListSkeleton } from "@/components/loading";
 import { requireSession } from "@/server/auth";
 import { listRoutinesForWeekday } from "@/server/routines";
@@ -60,7 +61,7 @@ async function Today() {
       ) : (
         <p className="text-stone-500">
           Nenhuma rotina para hoje.{" "}
-          <Link href="/rotinas" className="font-medium text-rose-700 hover:underline">
+          <Link href="/rotinas" className={textLinkClass}>
             Criar rotina
           </Link>
         </p>

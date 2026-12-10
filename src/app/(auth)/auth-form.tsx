@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import Link from "next/link";
 import { login, signup } from "./actions";
-import { Alert, Button, Field, Input } from "@/components/ui";
+import { Alert, Button, Field, Input, textLinkClass } from "@/components/ui";
 
 export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const [state, action, pending] = useActionState(mode === "login" ? login : signup, null);
@@ -48,14 +48,14 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         {mode === "login" ? (
           <>
             Ainda não tem conta?{" "}
-            <Link href="/cadastro" className="font-medium text-rose-700 hover:underline">
+            <Link href="/cadastro" className={textLinkClass}>
               Cadastre-se
             </Link>
           </>
         ) : (
           <>
             Já tem conta?{" "}
-            <Link href="/login" className="font-medium text-rose-700 hover:underline">
+            <Link href="/login" className={`${textLinkClass} px-1`}>
               Entrar
             </Link>
           </>

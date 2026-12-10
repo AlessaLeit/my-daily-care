@@ -30,7 +30,7 @@ export function Field({
 }
 
 const inputClass =
-  "w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-stone-900 shadow-sm outline-none focus:border-rose-400 focus:ring-2 focus:ring-rose-200";
+  "min-h-11 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-base text-stone-900 shadow-sm outline-none focus:border-rose-400 focus:ring-2 focus:ring-rose-200";
 
 export function Input(props: ComponentProps<"input">) {
   return <input {...props} id={props.id ?? props.name} className={inputClass} />;
@@ -57,7 +57,7 @@ export function Button({
   return (
     <button
       {...props}
-      className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed ${styles} ${className}`}
+      className={`inline-flex min-h-11 items-center justify-center rounded-lg px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${styles} ${className}`}
     />
   );
 }
@@ -81,3 +81,7 @@ export function Card({ children, className = "" }: { children: ReactNode; classN
     </div>
   );
 }
+
+/** Link de texto com área de toque de 44 px (ex.: "← Rotinas"). */
+export const textLinkClass =
+  "inline-flex min-h-11 items-center text-sm font-medium text-rose-700 hover:underline";
