@@ -12,6 +12,9 @@ import type { Product } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Inventário" };
 
+// A busca automática (Google + catálogo) pode levar alguns segundos.
+export const maxDuration = 60;
+
 async function ProductList() {
   await requireUser();
   const supabase = await createClient();

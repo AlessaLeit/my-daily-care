@@ -20,17 +20,21 @@ e coloca os produtos **na ordem de aplicação**, com observações.
 - Cadastro com confirmação por e-mail, login e logout
 - Páginas protegidas: quem não está logado vai para `/login`
 - **Inventário**: cadastrar, listar e excluir produtos
+- **Busca automática**: pelo nome, traz foto (Open Beauty Facts), para que serve,
+  melhor horário e ordem de aplicação (Gemini com busca no Google), com fontes
 - **Rotinas**: criar rotina por dia da semana e período, com observações
 - **Rotina**: adicionar produtos do inventário, subir/descer na ordem, remover
-- **Hoje**: mostra as rotinas do dia, na ordem de aplicação
+- **Hoje**: mostra as rotinas do dia; tocar numa rotina abre o passo a passo com fotos
 
 ## Como rodar no seu computador
 
 ### 1. Criar o projeto no Supabase (grátis)
 
 1. Crie uma conta em [supabase.com](https://supabase.com) e um novo projeto.
-2. No painel, abra **SQL Editor**, cole o conteúdo de
-   [`supabase/migrations/0001_init.sql`](supabase/migrations/0001_init.sql) e clique em **Run**.
+2. No painel, abra **SQL Editor** e rode, nesta ordem, cada arquivo de `supabase/migrations/`:
+   [`0001_init.sql`](supabase/migrations/0001_init.sql) e
+   [`0002_lookup_quota.sql`](supabase/migrations/0002_lookup_quota.sql)
+   (cole o conteúdo e clique em **Run**).
 3. Em **Authentication → URL Configuration**:
    - **Site URL**: `http://localhost:3000` (depois troque pelo endereço da Vercel)
    - **Redirect URLs**: adicione `http://localhost:3000/**` e, depois, `https://SEU-SITE.vercel.app/**`
@@ -52,6 +56,15 @@ Preencha `.env.local` com a **Project URL** e a **Publishable key**
 
 > A chave **secret / service_role** nunca deve ir para o site: ela ignora todas as regras de segurança.
 
+**Busca automática (opcional, grátis):** crie uma chave em
+[aistudio.google.com/apikey](https://aistudio.google.com/apikey) e coloque em `GEMINI_API_KEY`.
+Sem a chave, a busca traz só as fotos do catálogo. O modelo vem de `GEMINI_MODEL`
+(padrão `gemini-flash-latest`); se der erro, troque por um modelo "Flash" listado no AI Studio.
+Cada usuário pode fazer `LOOKUP_DAILY_LIMIT` buscas por dia (padrão 20).
+
+> O Open Beauty Facts é colaborativo: muitos produtos brasileiros ainda não têm foto lá.
+> Nesses casos, cole o link de uma imagem.
+
 ### 3. Instalar e rodar
 
 ```bash
@@ -68,7 +81,7 @@ Abra http://localhost:3000.
 
 1. Crie uma conta em [vercel.com](https://vercel.com) entrando com o GitHub.
 2. **Add New → Project** e escolha este repositório.
-3. Em **Environment Variables**, adicione as mesmas três variáveis do `.env.local`,
+3. Em **Environment Variables**, adicione as mesmas variáveis do `.env.local`,
    com `NEXT_PUBLIC_SITE_URL` igual ao endereço final (ex.: `https://mydc.vercel.app`).
 4. Clique em **Deploy**.
 5. Volte ao Supabase e atualize a **Site URL** e as **Redirect URLs** com esse endereço.
@@ -89,6 +102,9 @@ Abra http://localhost:3000.
 - Cabeçalhos de segurança (`next.config.ts`): Content-Security-Policy, HSTS, `X-Frame-Options`,
   `nosniff`, `Referrer-Policy`, `Permissions-Policy`.
 - Server Actions do Next.js já vêm com proteção contra CSRF.
+- A chave do Gemini fica só no servidor. Cada usuário tem um limite diário de buscas,
+  contado no banco (o usuário não consegue ler nem zerar o próprio contador).
+- Fotos da busca só são aceitas se vierem de `images.openbeautyfacts.org` por https.
 
 ## Estrutura
 
@@ -99,6 +115,7 @@ src/lib/
   supabase/               clientes do Supabase (servidor e proxy)
   dal.ts                  quem é o usuário logado (use sempre requireUser)
   validation.ts           regras dos formulários (Zod)
+  product-lookup/         busca automática (Open Beauty Facts e Gemini)
   constants.ts            dias da semana, categorias, fuso horário
 src/app/
   (auth)/                 login, cadastro e ações de autenticação
@@ -110,9 +127,7 @@ src/app/
 
 ## Próximos passos
 
-1. **Busca automática do produto**: ao digitar o nome, buscar "para que serve", melhor horário,
-   ordem de aplicação (Gemini com busca no Google) e imagem (Open Beauty Facts), com limite de buscas por usuário.
-2. Upload da foto do produto (Supabase Storage).
-3. Arrastar para reordenar os produtos (dnd-kit).
-4. Editar produtos e rotinas; "esqueci minha senha"; entrar com Google.
-5. LGPD: página de privacidade e opção de excluir a conta e os dados.
+1. Upload da foto do produto (Supabase Storage).
+2. Arrastar para reordenar os produtos (dnd-kit).
+3. Editar produtos e rotinas; "esqueci minha senha"; entrar com Google.
+4. LGPD: página de privacidade e opção de excluir a conta e os dados.

@@ -49,6 +49,7 @@ export const productSchema = z.object({
     .union([z.literal(""), z.url({ protocol: /^https$/, message: "Use um link https://" })])
     .transform((v) => (v === "" ? null : v))
     .optional(),
+  info_source: z.enum(["manual", "ia", "open_beauty_facts"]).catch("manual"),
 });
 
 export const routineSchema = z.object({
